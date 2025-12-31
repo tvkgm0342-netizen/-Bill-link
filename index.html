@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>iBAS TA Bill - Fixed Version</title>
+    <title>iBAS TA Bill - Advanced Copy</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #eef2f5; margin: 0; padding: 10px; }
         .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
@@ -18,7 +18,7 @@
         .action-buttons { display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
         .btn { padding: 10px 12px; border: none; border-radius: 4px; cursor: pointer; color: white; font-weight: bold; flex: 1; text-align: center; font-size: 12px; }
         .btn-csv { background: #17a2b8; }
-        .btn-json { background: #28a745; } /* New Backup Button */
+        .btn-json { background: #28a745; } 
         .btn-import { background: #6f42c1; }
         .btn-clear { background: #dc3545; }
         .btn:hover { opacity: 0.9; }
@@ -41,21 +41,20 @@
         .day-body { display: none; padding: 15px; border-top: 1px solid #e0e0e0; }
         .day-body.open { display: block; }
 
-        /* Mobile Scroll for Time Selection */
         .time-wrapper { 
             background: #fafafa; 
             padding: 10px; 
             border-radius: 6px; 
             border: 1px solid #eee; 
             margin-bottom: 15px; 
-            overflow-x: auto; /* Enables Horizontal Scroll */
+            overflow-x: auto; 
         }
         .time-header { font-size: 14px; font-weight: bold; text-align: center; margin-bottom: 8px; }
         .time-columns { 
             display: grid; 
             grid-template-columns: repeat(4, 1fr); 
             gap: 5px; 
-            min-width: 450px; /* Forces scroll on small screens */
+            min-width: 450px; 
         }
         .hour-col { border-right: 1px solid #ddd; padding-right: 5px; }
         .hour-col:last-child { border-right: none; }
@@ -64,35 +63,26 @@
         .min-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 5px; }
         .min-opt { font-size: 11px; display: flex; align-items: center; gap: 2px; cursor: pointer; padding: 4px 2px; background: #fff; border: 1px solid #eee; }
 
-        .copy-wrapper { margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
-        .copy-box-container { display: none; flex-direction: column; gap: 5px; }
-        .copy-box-container.show { display: flex; }
-        textarea.copy-area { background: #333; color: #0f0; font-family: monospace; height: 100px; resize: none; font-size: 12px; }
+        .copy-wrapper { margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
         .btn-copy-action { background: #28a745; color: white; border: none; padding: 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-       /* Watermark Styles - Fixed for Overlays */
-body::after {
-    content: "Built by\A AHMMED\A 26 th Sergeant Batch";
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) rotate(-30deg);
-    
-    /* z-index বাড়িয়ে সব কিছুর উপরে আনা হয়েছে */
-    z-index: 9999; 
-    
-    /* টেক্সট স্টাইলিং */
-    font-size: 5vw; 
-    font-weight: 900;
-    color: rgba(0, 0, 0, 0.05); /* রঙ আরও হালকা করা হয়েছে যেন লেখা পড়া যায় */
-    text-align: center;
-    white-space: pre;
-    
-    /* এটি খুব গুরুত্বপূর্ণ: যেন বাটনে ক্লিক করা যায় */
-    pointer-events: none; 
-    user-select: none;
-    width: 100%;
-}
+        .btn-copy-individual { background: #0056b3; }
 
+        /* Modal Styles */
+        .modal { display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: #fefefe; margin: 10% auto; padding: 20px; border: 1px solid #888; width: 90%; max-width: 500px; border-radius: 8px; position: relative; }
+        .close-modal { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close-modal:hover { color: black; }
+        .copy-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; background: #f9f9f9; padding: 5px; border-radius: 4px; border: 1px solid #eee; }
+        .copy-text { flex-grow: 1; font-family: monospace; font-size: 13px; padding: 5px; border: none; background: transparent; outline: none; }
+        .btn-row-copy { background: #6c757d; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px; }
+        .btn-row-copy:active { background: #28a745; }
+
+        body::after {
+            content: "Built by\A AHMMED\A 26 th Sergeant Batch";
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg);
+            z-index: 9999; font-size: 5vw; font-weight: 900; color: rgba(0, 0, 0, 0.05); 
+            text-align: center; white-space: pre; pointer-events: none; user-select: none; width: 100%;
+        }
     </style>
 </head>
 <body>
@@ -102,26 +92,33 @@ body::after {
         <div class="control-row">
             <div class="control-group">
                 <label>মাস (Month)</label>
-                <select id="monthSelect" onchange="renderApp()"></select>
+                <select id="monthSelect" onchange="handleMonthChange()"></select>
             </div>
             <div class="control-group">
                 <label>বছর (Year)</label>
-                <input type="number" id="yearInput" value="2025" onchange="renderApp()">
+                <input type="number" id="yearInput" value="2025" onchange="handleYearChange()">
             </div>
         </div>
         
         <div class="action-buttons">
             <button class="btn btn-json" onclick="exportToJSON()">💾 Export JSON</button>
             <label for="jsonInput" class="btn btn-import">📂 Import JSON</label>
-            <input type="file" id="jsonInput" accept=".json" onchange="importFromJSON(this)">
-            
+            <input type="file" id="jsonInput" onchange="importFromJSON(this)">
             <button class="btn btn-csv" onclick="exportToCSV()">📄 CSV Export</button>
             <button class="btn btn-clear" onclick="clearData()">⚠️ Reset</button>
         </div>
-        <p style="font-size: 11px; color: red; margin: 10px 0 0;">* ডাটা ব্যাকআপ রাখতে 'Export JSON' ব্যবহার করুন।</p>
     </div>
 
     <div id="appContainer"></div>
+</div>
+
+<div id="copyModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h3 style="margin-top:0">Individual Copy</h3>
+        <p style="font-size:12px; color:#666;">Copy each line separately:</p>
+        <div id="modalRows"></div>
+    </div>
 </div>
 
 <script>
@@ -135,17 +132,17 @@ body::after {
     window.onload = () => {
         setupMonths();
         loadData();
-        renderApp();
     };
 
     function setupMonths() {
         const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         const select = document.getElementById('monthSelect');
+        const currentMonth = new Date().getMonth();
         monthNames.forEach((m, i) => {
             let opt = document.createElement('option');
             opt.value = i;
             opt.text = m;
-            if(i === new Date().getMonth()) opt.selected = true; 
+            if(i === currentMonth) opt.selected = true; 
             select.appendChild(opt);
         });
     }
@@ -156,11 +153,24 @@ body::after {
             try {
                 appData = JSON.parse(saved);
                 if(appData.meta) {
-                    document.getElementById('monthSelect').value = appData.meta.month;
-                    document.getElementById('yearInput').value = appData.meta.year;
+                    if(appData.meta.month !== undefined) document.getElementById('monthSelect').value = appData.meta.month;
+                    if(appData.meta.year !== undefined) document.getElementById('yearInput').value = appData.meta.year;
                 }
             } catch(e) { appData = {}; }
         }
+        renderApp();
+    }
+
+    function handleMonthChange() { saveMeta(); renderApp(); }
+    function handleYearChange() { saveMeta(); renderApp(); }
+
+    function saveMeta() {
+        const m = document.getElementById('monthSelect').value;
+        const y = document.getElementById('yearInput').value;
+        if (!appData.meta) appData.meta = {};
+        appData.meta.month = m;
+        appData.meta.year = y;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
     }
 
     function saveInternal() {
@@ -170,29 +180,42 @@ body::after {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
     }
 
-    function renderApp() {
+        function renderApp(activeDayId = null) { // পরিবর্তন ১: এখানে activeDayId রিসিভ করছি
         const container = document.getElementById('appContainer');
         container.innerHTML = '';
         const month = parseInt(document.getElementById('monthSelect').value);
         const year = parseInt(document.getElementById('yearInput').value);
         const daysInMonth = new Date(year, month + 1, 0).getDate();
 
+        let lastUsedGD = 'GD-1'; 
+
         for (let d = 1; d <= daysInMonth; d++) {
             const dateKey = `${year}-${month}-${d}`;
-            const entry = appData[dateKey] || getDefaultEntry();
-            const hasData = entry.location !== "";
+            const savedEntry = appData[dateKey];
+            
+            let displayGD = lastUsedGD; 
+            if (savedEntry && savedEntry.gd) {
+                displayGD = savedEntry.gd;
+                lastUsedGD = savedEntry.gd; 
+            }
+
+            const entry = savedEntry || { location: '', gd: displayGD, times: { '07': '30', '08': '45', '14': '30', '18': '30' } };
+            const hasData = savedEntry && savedEntry.location !== "";
+
+            // পরিবর্তন ২: চেক করছি এই দিনটিই ওপেন ছিল কিনা
+            const isOpen = d === activeDayId; 
 
             const card = document.createElement('div');
             card.className = 'day-card';
             card.innerHTML = `
-                <div class="day-header" id="header-${d}" onclick="toggleAccordion(${d})">
+                <div class="day-header ${isOpen ? 'active-header' : ''}" id="header-${d}" onclick="toggleAccordion(${d})">
                     <div class="header-content">
                         <span class="day-title">${d} ${document.getElementById('monthSelect').options[month].text}</span>
                         <span class="day-status ${hasData ? 'visible' : ''}" id="status-${d}">✔</span>
                     </div>
                     <button class="btn-day-clear ${hasData ? 'show' : ''}" id="clear-btn-${d}" onclick="clearDay(event, '${dateKey}', ${d})">✘</button>
                 </div>
-                <div class="day-body" id="body-${d}">
+                <div class="day-body ${isOpen ? 'open' : ''}" id="body-${d}">
                     <div class="control-row" style="margin-bottom:10px;">
                         <div class="control-group">
                             <label>লোকেশন</label>
@@ -214,7 +237,8 @@ body::after {
                         </div>
                     </div>
                     <div class="copy-wrapper">
-                        <button class="btn-copy-action" style="width:100%" onclick="doCopy(${d}, '${dateKey}')">Copy Text to Clipboard</button>
+                        <button class="btn-copy-action" style="width:100%" onclick="doFullCopy(${d}, '${dateKey}')">Copy All Text to Clipboard</button>
+                        <button class="btn-copy-action btn-copy-individual" style="width:100%" onclick="openIndividualCopy(${d}, '${dateKey}')">Copy Individual</button>
                     </div>
                 </div>
             `;
@@ -222,17 +246,20 @@ body::after {
         }
     }
 
-    function getDefaultEntry() {
-        return { location: '', gd: 'GD-1', times: { '07': '30', '08': '45', '14': '30', '18': '30' } };
-    }
 
     function generateGDOptions(selected) {
         let opts = '';
         for(let i=1; i<=400; i++) {
             const val = `GD-${i}`;
+            // If selected is provided, mark it. 
             opts += `<option value="${val}" ${val === selected ? 'selected' : ''}>${val}</option>`;
         }
         return opts;
+    }
+
+    function getDefaultEntry() {
+        // This is only for fallback, usually overwritten by render logic
+        return { location: '', gd: 'GD-1', times: { '07': '30', '08': '45', '14': '30', '18': '30' } };
     }
 
     function generateTimeColumn(hour, dateKey, selectedMin, dayId) {
@@ -253,16 +280,35 @@ body::after {
         if (!isOpen) { body.classList.add('open'); head.classList.add('active-header'); }
     }
 
+    // Helper to ensure an entry exists before modifying
+    function ensureEntry(key, existingGD) {
+        if(!appData[key]) {
+             // If creating new, try to preserve the GD from UI if passed, else default
+             appData[key] = { location: '', gd: existingGD || 'GD-1', times: { '07': '30', '08': '45', '14': '30', '18': '30' } };
+        }
+    }
     function updateEntry(key, field, val, dayId) {
-        if(!appData[key]) appData[key] = getDefaultEntry();
+        if(!appData[key]) {
+            appData[key] = { location: '', gd: 'GD-1', times: { '07': '30', '08': '45', '14': '30', '18': '30' } };
+        }
+        
         appData[key][field] = val;
         saveInternal();
-        document.getElementById(`status-${dayId}`).classList.add('visible');
-        document.getElementById(`clear-btn-${dayId}`).classList.add('show');
+        // বাটন ও স্ট্যাটাস আপডেট করার দরকার নেই কারণ renderApp পুরোটা আবার আঁকবে
+        
+        // পরিবর্তন: জিডি পাল্টালে renderApp কল হবে, কিন্তু dayId পাঠানো হবে যাতে সেটি খোলা থাকে
+        if(field === 'gd') {
+            renderApp(dayId); 
+        } else {
+            // লোকেশন বা অন্য কিছু পাল্টালে শুধু বাটন ভিজিবল করি (রিফ্রেশ দরকার নেই)
+            document.getElementById(`status-${dayId}`).classList.add('visible');
+            document.getElementById(`clear-btn-${dayId}`).classList.add('show');
+        }
     }
 
+
     function updateTime(key, hour, min, dayId) {
-        if(!appData[key]) appData[key] = getDefaultEntry();
+        if(!appData[key]) appData[key] = { location: '', gd: 'GD-1', times: { '07': '30', '08': '45', '14': '30', '18': '30' } };
         appData[key].times[hour] = min;
         saveInternal();
     }
@@ -280,37 +326,105 @@ body::after {
         if(confirm('সব ডাটা মুছে যাবে! আপনি কি নিশ্চিত?')) {
             localStorage.removeItem(STORAGE_KEY);
             appData = {};
+            const d = new Date();
+            document.getElementById('monthSelect').value = d.getMonth();
+            document.getElementById('yearInput').value = d.getFullYear();
             renderApp();
         }
     }
 
-    // Improved Copy Function
-    function doCopy(dayId, key) {
-        const entry = appData[key] || getDefaultEntry();
+    // --- DATA FORMATTING & COPY LOGIC ---
+    
+        function generateLines(dayId, key) {
+        const entry = appData[key] || { location: '.....', gd: 'GD-..', times: { '07': '30', '08': '45', '14': '30', '18': '30' } };
+        
         const m = parseInt(document.getElementById('monthSelect').value) + 1;
         const y = document.getElementById('yearInput').value;
-        const dateStr = `${String(dayId).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
-        
-        let text = "";
-        HOURS.forEach(h => text += `${dateStr} ${h}:${entry.times[h] || '00'}\n`);
-        text += `${entry.gd}\n${dateStr}`;
+        const dateDate = `${String(dayId).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
 
-        // Robust Copy Method
+        const lines = [];
+        lines.push("Thakurgaon, thakurgaon sadar"); 
+        lines.push(`Thakurgaon, ${entry.location || ''}`); 
+        
+        HOURS.forEach(h => {
+            // পরিবর্তন: এখানে ${dateDate} এর পরে দুটি স্পেস ছিল, এখন একটি দেওয়া হয়েছে
+            lines.push(`${dateDate} ${h}:${entry.times[h] || '00'}`); 
+        });
+        
+        lines.push(entry.gd); 
+        lines.push(dateDate); 
+        lines.push("Vehicle checking duty"); 
+        
+        return lines;
+    }
+
+    function doFullCopy(dayId, key) {
+        const lines = generateLines(dayId, key);
+        const text = lines.join('\n');
+        copyToClipboard(text);
+    }
+
+    function openIndividualCopy(dayId, key) {
+        const lines = generateLines(dayId, key);
+        const modalRows = document.getElementById('modalRows');
+        modalRows.innerHTML = '';
+
+        lines.forEach(line => {
+            const row = document.createElement('div');
+            row.className = 'copy-row';
+            row.innerHTML = `
+                <input type="text" class="copy-text" value="${line}" readonly>
+                <button class="btn-row-copy" onclick="copyRow(this)">Copy</button>
+            `;
+            modalRows.appendChild(row);
+        });
+
+        document.getElementById('copyModal').style.display = 'block';
+    }
+
+    function copyRow(btn) {
+        const input = btn.previousElementSibling;
+        input.select();
+        document.execCommand('copy');
+        
+        const originalText = btn.innerText;
+        btn.innerText = "Copied!";
+        btn.style.background = "#28a745";
+        setTimeout(() => {
+            btn.innerText = originalText;
+            btn.style.background = "#6c757d";
+        }, 1000);
+    }
+
+    function copyToClipboard(text) {
         const el = document.createElement('textarea');
         el.value = text;
         document.body.appendChild(el);
         el.select();
         try {
             document.execCommand('copy');
-            alert('Copied to clipboard!');
+            alert('Full text copied to clipboard!');
         } catch (err) {
             alert('Failed to copy. Please try manually.');
         }
         document.body.removeChild(el);
     }
 
-    // JSON Export/Import (Best for reliability)
+    function closeModal() {
+        document.getElementById('copyModal').style.display = 'none';
+    }
+
+    // Close modal if clicked outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('copyModal');
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+// --- IMPORT/EXPORT LOGIC ---
     function exportToJSON() {
+        saveInternal();
         const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -325,18 +439,28 @@ body::after {
         reader.onload = e => {
             try {
                 appData = JSON.parse(e.target.result);
+                if (appData.meta) {
+                    if (appData.meta.month !== undefined) document.getElementById('monthSelect').value = appData.meta.month;
+                    if (appData.meta.year !== undefined) document.getElementById('yearInput').value = appData.meta.year;
+                }
                 saveInternal();
                 renderApp();
-                alert('ডাটা সফলভাবে ইমপোর্ট হয়েছে!');
+                alert('ইমপোর্ট সম্পন্ন হয়েছে!');
             } catch(e) { alert('ভুল ফাইল ফরম্যাট!'); }
+            input.value = '';
         };
         reader.readAsText(file);
     }
 
     function exportToCSV() {
         let csv = "Date,Location,GD_Code,T07,T08,T14,T18\n";
-        Object.keys(appData).forEach(key => {
-            if(key === 'meta') return;
+        const keys = Object.keys(appData).filter(k => k !== 'meta').sort((a,b) => {
+             const partsA = a.split('-').map(Number);
+             const partsB = b.split('-').map(Number);
+             return new Date(partsA[0], partsA[1], partsA[2]) - new Date(partsB[0], partsB[1], partsB[2]);
+        });
+
+        keys.forEach(key => {
             const e = appData[key];
             const d = key.split('-');
             csv += `${d[2]}/${parseInt(d[1])+1}/${d[0]},${e.location},${e.gd},${e.times['07']},${e.times['08']},${e.times['14']},${e.times['18']}\n`;
@@ -351,3 +475,4 @@ body::after {
 
 </body>
 </html>
+    
